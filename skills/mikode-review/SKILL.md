@@ -142,12 +142,18 @@ The caller may supply the findings that earlier reviews of the same change repor
 each as a candidate to verify again at the reviewed head, never as evidence: changed lines
 do not prove it fixed, a claim in the PR does not either, and whether a person resolved or
 dismissed it says nothing about the code. Record each in `rechecks` as `present`, `fixed`,
-or `undetermined`. A present one points to the final finding that describes the defect now,
-with its current location and severity, so the caller keeps one conversation per defect.
-When this review discovers a defect an earlier finding describes, link it that way instead
-of reporting it as new. An earlier `BLOCKER` that cannot be decided is a limitation.
-An earlier finding without a classified severity that cannot be decided is also a limitation:
-it may still describe blocking harm, so the review cannot safely clear it.
+or `undetermined`. Call one `fixed` only when nothing of the defect is left: if a part remains,
+it is `present`, and the final finding describes that part. Say in `fixed_by` what the decision
+rests on, because the caller may close the conversation without a person: `content` when the files
+at the reviewed head show it, `statement` when it needs something only a person wrote outside
+them, such as the PR description, an issue or a reply.
+
+A present one points to the final finding that describes the defect now, with its current
+location and severity, so the caller keeps one conversation per defect. When this review
+discovers a defect an earlier finding describes, link it that way instead of reporting it as
+new. An earlier `BLOCKER` that cannot be decided is a limitation. An earlier finding without
+a classified severity that cannot be decided is also a limitation: it may still describe
+blocking harm, so the review cannot safely clear it.
 
 ## Write for a reader who has the diff open
 

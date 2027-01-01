@@ -141,14 +141,30 @@ An unresolved candidate is material and requires a limitation; a resolved option
 or disproved suspicion does not make the review incomplete.
 
 Every `Recheck` contains `key: string`, `status: present or fixed or undetermined`,
-`finding_id: string or null`, and `reason: string`. Each supplied key has exactly one
-recheck, and no other key appears. `present` means the defect still exists at the reviewed
-head and points to the final finding that describes it now, with its current location and
-severity; several earlier findings may point to the same one. `fixed` and `undetermined`
-use null. The reason, in one sentence, names what still causes the defect, what removed it,
-or what is needed to decide. A final finding that describes an earlier finding's defect is
-linked through that recheck, not reported as unrelated. An undetermined earlier finding
-whose severity is `BLOCKER` or null is material and requires a limitation.
+`finding_id: string or null`, `fixed_by: content or statement or null`, and `reason:
+string`. Each supplied key has exactly one recheck, and no other key appears. `present`
+means the defect still exists at the reviewed head and points to the final finding that
+describes it now, with its current location and severity; several earlier findings may point
+to the same one. `fixed` and `undetermined` use null. The reason, in one sentence, names
+what still causes the defect, what removed it, or what is needed to decide. A final finding
+that describes an earlier finding's defect is linked through that recheck, not reported as
+unrelated.
+
+`fixed` means that nothing of the defect is left at the reviewed head. When a part of it remains,
+the status is `present` and the final finding describes that part. `fixed_by` says what the
+decision rests on, and is null for any other status:
+
+- `content`: the files at the reviewed head are enough to see that the defect is gone. Code, tests,
+  configuration and documents all count.
+- `statement`: it also needs something written outside those files, such as the pull request
+  description, an issue, a reply, or a document that only repeats what one of them claims a person
+  decided. A defect of the description itself, once corrected there, is one of these.
+
+When in doubt, it is `statement`. The caller may close a conversation on `content` alone, and leaves
+a `statement` for a person.
+
+An undetermined earlier finding whose severity is `BLOCKER` or null is material and requires
+a limitation.
 
 Every `DocumentUse` contains `ref: string`, `needed: boolean`, and `reason: string`. Each supplied
 guide document has exactly one entry, and no other appears. `needed` is true when the change meets
