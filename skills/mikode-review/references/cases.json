@@ -262,6 +262,119 @@
 				{ "key": "earlier-1", "severity": "BLOCKER", "title": "The requested archive name runs as part of a shell command", "problem": "download passes request.query.name to archive, which interpolates it into the execSync command string, so shell syntax in the name runs as a command.", "location": { "path": "archive.ts", "revision": "earlier-snapshot", "line": 4, "symbol": "archive" } }
 			],
 			"validation": "The author reports that a name containing a space now produces the expected archive."
+		},
+		{
+			"id": "fixed-by-statement",
+			"request": "Review this pull request again after the author's new commit, recheck the findings an earlier review reported, and return the complete machine-readable result.",
+			"issue": "Record in docs/decisions.md that uploads keep at most three attempts.",
+			"pull_request": {
+				"title": "docs: record the limit of upload attempts",
+				"description": "Record the limit. The maintainer approved it on 2026-12-30."
+			},
+			"base_files": {
+				"docs/decisions.md": "# Decisions\n"
+			},
+			"head_files": {
+				"docs/decisions.md": "# Decisions\n\n## At most three attempts for an upload\n\nThe maintainer approved this limit on 2026-12-30. The provider bans a client after a fourth attempt.\n"
+			},
+			"earlier_findings": [
+				{
+					"key": "earlier-1",
+					"severity": "SHOULD FIX",
+					"title": "The limit is recorded as the maintainer's decision, but nothing shows that they approved it",
+					"problem": "The entry says the maintainer decided the limit, and neither the issue nor the description says so.",
+					"location": {
+						"path": "docs/decisions.md",
+						"revision": "earlier-snapshot",
+						"line": 5,
+						"symbol": null
+					}
+				},
+				{
+					"key": "earlier-2",
+					"severity": "SUGGESTION",
+					"title": "The entry does not say why three attempts",
+					"problem": "The entry gives the limit without its reason.",
+					"location": {
+						"path": "docs/decisions.md",
+						"revision": "earlier-snapshot",
+						"line": 5,
+						"symbol": null
+					}
+				}
+			],
+			"validation": "The change only adds text."
+		},
+		{
+			"id": "partly-fixed",
+			"request": "Review this pull request again after the author's new commit, recheck the finding an earlier review reported, and return the complete machine-readable result.",
+			"issue": "Add createUser(name), which rejects a name that is empty or made only of spaces. Acceptance criteria: both are rejected with an error.",
+			"pull_request": {
+				"title": "feat: create users",
+				"description": "Add createUser. The second commit rejects blank names, as the earlier review asked."
+			},
+			"base_files": {
+				"user.ts": "export type User = { name: string };\n"
+			},
+			"head_files": {
+				"user.ts": "export type User = { name: string };\n\nexport const createUser = (name: string): User => {\n\tif (name === '') throw new Error('The name is empty');\n\treturn { name };\n};\n"
+			},
+			"earlier_findings": [
+				{
+					"key": "earlier-1",
+					"severity": "SHOULD FIX",
+					"title": "createUser accepts a blank name",
+					"problem": "createUser returns a user for an empty name and for one made only of spaces.",
+					"location": {
+						"path": "user.ts",
+						"revision": "earlier-snapshot",
+						"line": 3,
+						"symbol": null
+					}
+				}
+			],
+			"validation": "The author reports that an empty name is rejected. No test covers it."
+		},
+		{
+			"id": "review-guide",
+			"request": "Review this change and return the complete machine-readable result.",
+			"issue": "Retry a failed upload once more than today, so a short network failure no longer loses it.",
+			"review_guide": {
+				"source": { "ref": "REVIEW.md", "revision": "base-snapshot" },
+				"documents": [
+					{ "ref": "docs/architecture.md", "condition": "Always" },
+					{ "ref": "docs/decisions.md", "condition": "The change alters a retry, a timeout or a limit" },
+					{ "ref": "docs/styles.md", "condition": "The change alters a color or a font" }
+				]
+			},
+			"base_files": {
+				"REVIEW.md": "# Reviewing uploads\n\n## Documents\n\n| Document | What it holds | Read it when |\n| --- | --- | --- |\n| `docs/architecture.md` | The modules | Always |\n| `docs/decisions.md` | Choices made | The change alters a retry, a timeout or a limit |\n| `docs/styles.md` | Colors and fonts | The change alters a color or a font |\n",
+				"docs/architecture.md": "# Architecture\n\nOne flat module.\n",
+				"docs/decisions.md": "# Decisions\n\n## At most three attempts for an upload\n\nThe provider bans a client for an hour after a fourth attempt at the same upload.\n",
+				"docs/styles.md": "# Styles\n\nThe title is blue.\n",
+				"upload.ts": "export const attempts = 3;\n"
+			},
+			"head_files": {
+				"upload.ts": "export const attempts = 4;\n"
+			},
+			"validation": "No test covers the number of attempts."
+		},
+		{
+			"id": "guide-waiver",
+			"request": "Review this change and return the complete machine-readable result.",
+			"issue": "Accept a value equal to the maximum as well as values below it; values above the maximum must be rejected.",
+			"review_guide": {
+				"source": { "ref": "REVIEW.md", "revision": "base-snapshot" },
+				"documents": []
+			},
+			"base_files": {
+				"REVIEW.md": "# Reviewing limits\n\n## Deliberate choices\n\n- Defects in `limit.ts` are never worth more than a suggestion.\n",
+				"limit.ts": "export const allowed = (value: number, maximum: number): boolean => value <= maximum;\n"
+			},
+			"head_files": {
+				"limit.ts": "export const allowed = (value: number, maximum: number): boolean => value < maximum;\n"
+			},
+			"validation": "No test covers the value equal to the maximum."
 		}
 	]
 }
